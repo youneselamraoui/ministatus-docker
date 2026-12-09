@@ -76,13 +76,24 @@ jobs:
           docker logs app
           echo "L'application ne repond pas" && exit 1
 
+      - name: Autoriser l'ecriture des rapports ZAP
+        run: chmod -R a+w "$GITHUB_WORKSPACE"
+
       - name: Scan OWASP ZAP (baseline)
         uses: zaproxy/action-baseline@v0.12.0
+        continue-on-error: true   # son envoi d'artefact integre echoue : on publie nous-memes
         with:
           target: "http://localhost:${{ env.APP_PORT }}"
           fail_action: false
           allow_issue_writing: false
-          artifact_name: zap-reports
+
+      - name: Publier les rapports ZAP
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-reports
+          path: report_*
+          if-no-files-found: warn
 
       - name: Arreter l'application
         if: always()
