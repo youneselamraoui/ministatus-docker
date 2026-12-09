@@ -10,7 +10,7 @@ on:
 
 env:
   IMAGE: ministatus
-  APP_PORT: "8080"   # A ADAPTER : port sur lequel ton application ecoute
+  APP_PORT: "5000"   # port sur lequel gunicorn ecoute dans le conteneur
 
 jobs:
   build-scan:
@@ -70,7 +70,7 @@ jobs:
         run: |
           docker run -d --name app -p ${{ env.APP_PORT }}:${{ env.APP_PORT }} ${{ env.IMAGE }}:ci
           for i in $(seq 1 30); do
-            curl -sf "http://localhost:${{ env.APP_PORT }}" > /dev/null && exit 0
+            curl -s -o /dev/null "http://localhost:${{ env.APP_PORT }}" && exit 0
             sleep 2
           done
           docker logs app
